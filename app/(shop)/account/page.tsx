@@ -1,7 +1,17 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Heart, LogOut, Package, ShieldCheck, UserCircle } from "lucide-react";
+import {
+  Heart,
+  LogOut,
+  MapPin,
+  Package,
+  ShieldCheck,
+  UserCircle,
+} from "lucide-react";
 import { requireUser } from "@/lib/auth";
+import { getCatalogData } from "@/lib/catalog";
+import { createServerSupabaseClient, hasSupabasePublicEnv } from "@/lib/db";
+import { formatInr } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -23,6 +33,54 @@ async function AccountContent({ searchParams }: AccountPageProps) {
     requireUser("/account"),
   ]);
 
+  let orders: Array<{
+    id: string;
+    order_number: string;
+    status: string;
+    total_paise: number;
+    created_at: string;
+  }> = [];
+  let addresses: Array<{
+    id: string;
+    full_name: string;
+    line1: string;
+    city: string;
+    state: string;
+    postal_code: string;
+  }> = [];
+  let wishlistIds: string[] = [];
+
+  if (hasSupabasePublicEnv()) {
+    const supabase = await createServerSupabaseClient();
+    const [orderRes, addrRes, wishRes] = await Promise.all([
+      supabase
+        .from("orders")
+        .select("id, order_number, status, total_paise, created_at")
+        .eq("user_id", auth.user.id)
+        .order("created_at", { ascending: false })
+        .limit(10),
+      supabase
+        .from("addresses")
+        .select("id, full_name, line1, city, state, postal_code")
+        .eq("user_id", auth.user.id)
+        .order("created_at", { ascending: false })
+        .limit(5),
+      supabase
+        .from("wishlist")
+        .select("product_id")
+        .eq("user_id", auth.user.id),
+    ]);
+
+    orders = orderRes.data ?? [];
+    addresses = addrRes.data ?? [];
+    wishlistIds = (wishRes.data ?? []).map((w) => w.product_id);
+  }
+
+  const catalog = wishlistIds.length > 0 ? await getCatalogData() : null;
+  const wishlistProducts = catalog
+    ? catalog.products.filter((p) => wishlistIds.includes(p.id))
+    : [];
+
   return (
     <div className="space-y-6">
       {error === "forbidden" ? (
@@ -37,10 +95,9 @@ async function AccountContent({ searchParams }: AccountPageProps) {
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">My Account</h1>
+          <h1 className="font-marker text-3xl tracking-tight">MY ACCOUNT</h1>
           <p className="text-sm text-muted-foreground">
-            Manage your profile, wishlist, saved Indian shipping addresses, and
-            orders.
+            Manage your profile, saved Indian addresses, wishlist, and orders.
           </p>
         </div>
 
@@ -52,7 +109,7 @@ async function AccountContent({ searchParams }: AccountPageProps) {
         </form>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2">
         <Card className="rounded-[24px] border-foreground/10">
           <CardHeader>
             <div className="flex items-center justify-between gap-2">
@@ -108,16 +165,74 @@ async function AccountContent({ searchParams }: AccountPageProps) {
         <Card className="rounded-[24px] border-foreground/10">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
+              <MapPin className="size-5 text-primary" aria-hidden="true" />
+              Saved Addresses
+            </CardTitle>
+            <CardDescription>Quick-fill addresses for checkout</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2.5 text-sm">
+            {addresses.length === 0 ? (
+              <p className="text-muted-foreground">
+                No saved addresses yet. Check &ldquo;Save this shipping address&rdquo;
+                at checkout to store one.
+              </p>
+            ) : (
+              addresses.map((addr) => (
+                <div
+                  key={addr.id}
+                  className="rounded-xl border border-border bg-background/60 p-3 text-xs"
+                >
+                  <p className="font-bold">{addr.full_name}</p>
+                  <p className="text-muted-foreground">
+                    {addr.line1}, {addr.city}, {addr.state} - {addr.postal_code}
+                  </p>
+                </div>
+              ))
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-[24px] border-foreground/10">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
               <Package className="size-5 text-primary" aria-hidden="true" />
-              Orders &amp; Quotes
+              Order History
             </CardTitle>
             <CardDescription>
-              Order tracking and custom STL print requests
+              Track status, invoice &amp; Shiprocket links
             </CardDescription>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            No orders yet. Storefront catalog and Razorpay checkout arrive in
-            Phases 2 and 3.
+          <CardContent className="space-y-2.5 text-sm">
+            {orders.length === 0 ? (
+              <div className="space-y-2 text-muted-foreground">
+                <p>You haven&apos;t placed an order yet.</p>
+                <Link
+                  href="/products"
+                  className="inline-block text-xs font-bold text-primary hover:underline"
+                >
+                  Browse 3D Prints →
+                </Link>
+              </div>
+            ) : (
+              orders.map((order) => (
+                <Link
+                  key={order.id}
+                  href={`/order/${order.id}`}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background/60 p-3 text-xs transition-colors hover:border-primary"
+                >
+                  <div>
+                    <p className="font-bold">#{order.order_number}</p>
+                    <p className="text-muted-foreground capitalize">
+                      {order.status} ·{" "}
+                      {new Date(order.created_at).toLocaleDateString("en-IN")}
+                    </p>
+                  </div>
+                  <span className="font-extrabold">
+                    {formatInr(order.total_paise)}
+                  </span>
+                </Link>
+              ))
+            )}
           </CardContent>
         </Card>
 
@@ -127,13 +242,27 @@ async function AccountContent({ searchParams }: AccountPageProps) {
               <Heart className="size-5 text-primary" aria-hidden="true" />
               Saved Wishlist
             </CardTitle>
-            <CardDescription>
-              Favorite prints saved to your account
-            </CardDescription>
+            <CardDescription>Favorite prints saved to your account</CardDescription>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            Your wishlist will appear here once catalog browsing is live in
-            Phase 2.
+          <CardContent className="space-y-2 text-sm">
+            {wishlistProducts.length === 0 ? (
+              <p className="text-muted-foreground">
+                Tap the heart icon on any print in the shop to save it here.
+              </p>
+            ) : (
+              wishlistProducts.map((product) => (
+                <Link
+                  key={product.id}
+                  href={`/products/${product.slug}`}
+                  className="flex items-center justify-between rounded-xl border border-border bg-background/60 p-3 text-xs hover:border-primary"
+                >
+                  <span className="font-bold">{product.name}</span>
+                  <span className="font-extrabold text-primary">
+                    {formatInr(product.price_paise)}
+                  </span>
+                </Link>
+              ))
+            )}
           </CardContent>
         </Card>
       </div>
@@ -148,7 +277,8 @@ export default function AccountPage(props: AccountPageProps) {
         fallback={
           <div className="space-y-4">
             <div className="h-10 w-48 animate-pulse rounded-lg bg-muted" />
-            <div className="grid gap-6 md:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="h-48 animate-pulse rounded-[24px] border bg-card" />
               <div className="h-48 animate-pulse rounded-[24px] border bg-card" />
               <div className="h-48 animate-pulse rounded-[24px] border bg-card" />
               <div className="h-48 animate-pulse rounded-[24px] border bg-card" />

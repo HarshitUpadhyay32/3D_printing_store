@@ -393,6 +393,7 @@ export interface Database {
           order_number: string;
           user_id: string | null;
           guest_email: string | null;
+          guest_token: string | null;
           status: OrderStatus;
           subtotal_paise: number;
           discount_paise: number;
@@ -402,6 +403,8 @@ export interface Database {
           coupon_code: string | null;
           razorpay_order_id: string | null;
           razorpay_payment_id: string | null;
+          payment_failure_reason: string | null;
+          confirmation_email_sent_at: string | null;
           address_snapshot: Json;
           shipping_provider: string | null;
           shiprocket_order_id: string | null;
@@ -418,6 +421,7 @@ export interface Database {
           order_number: string;
           user_id?: string | null;
           guest_email?: string | null;
+          guest_token?: string | null;
           status?: OrderStatus;
           subtotal_paise: number;
           discount_paise?: number;
@@ -427,6 +431,8 @@ export interface Database {
           coupon_code?: string | null;
           razorpay_order_id?: string | null;
           razorpay_payment_id?: string | null;
+          payment_failure_reason?: string | null;
+          confirmation_email_sent_at?: string | null;
           address_snapshot: Json;
           shipping_provider?: string | null;
           shiprocket_order_id?: string | null;
@@ -443,6 +449,7 @@ export interface Database {
           order_number?: string;
           user_id?: string | null;
           guest_email?: string | null;
+          guest_token?: string | null;
           status?: OrderStatus;
           subtotal_paise?: number;
           discount_paise?: number;
@@ -452,6 +459,8 @@ export interface Database {
           coupon_code?: string | null;
           razorpay_order_id?: string | null;
           razorpay_payment_id?: string | null;
+          payment_failure_reason?: string | null;
+          confirmation_email_sent_at?: string | null;
           address_snapshot?: Json;
           shipping_provider?: string | null;
           shiprocket_order_id?: string | null;

@@ -60,10 +60,19 @@ export const cartOrderItemSchema = z.object({
 
 export const orderCreateRequestSchema = z.object({
   items: z.array(cartOrderItemSchema).min(1, "Cart cannot be empty").max(50),
-  couponCode: z.string().trim().max(32).optional(),
+  couponCode: z.string().trim().max(32).optional().or(z.literal("")),
+  notes: z.string().trim().max(300).optional().or(z.literal("")),
+  saveAddress: z.boolean().optional().default(false),
   address: addressSchema.extend({
     email: z.string().trim().email("Enter a valid email address"),
   }),
+});
+
+export const orderVerifyRequestSchema = z.object({
+  orderId: z.string().uuid("Invalid order id"),
+  razorpayOrderId: z.string().trim().min(5, "Missing Razorpay order id"),
+  razorpayPaymentId: z.string().trim().min(5, "Missing Razorpay payment id"),
+  razorpaySignature: z.string().trim().min(10, "Missing payment signature"),
 });
 
 export const newsletterSchema = z.object({
@@ -116,6 +125,7 @@ export type MagicLinkInput = z.infer<typeof magicLinkSchema>;
 export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>;
 export type AddressInput = z.infer<typeof addressSchema>;
 export type OrderCreateRequestInput = z.infer<typeof orderCreateRequestSchema>;
+export type OrderVerifyRequestInput = z.infer<typeof orderVerifyRequestSchema>;
 export type NewsletterInput = z.infer<typeof newsletterSchema>;
 export type CouponValidateInput = z.infer<typeof couponValidateSchema>;
 export type ReviewCreateInput = z.infer<typeof reviewCreateSchema>;

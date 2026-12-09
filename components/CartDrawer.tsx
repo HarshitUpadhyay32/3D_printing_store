@@ -267,7 +267,6 @@ export function CartDrawer() {
               </Link>
               <Link
                 href="/checkout"
-                prefetch={false}
                 onClick={closeDrawer}
                 className="inline-flex h-11 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground hover:opacity-95"
               >
