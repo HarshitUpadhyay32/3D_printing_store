@@ -114,6 +114,35 @@ export const cartStockCheckSchema = z.object({
     .max(50),
 });
 
+export const quoteCreateRequestSchema = z.object({
+  customerName: z.string().trim().min(2, "Enter your full name").max(80),
+  customerEmail: z.string().trim().email("Enter a valid email address"),
+  customerPhone: indianPhoneSchema,
+  stlFilePath: z
+    .string()
+    .trim()
+    .min(5, "Upload a 3D model file first")
+    .refine(
+      (p) =>
+        p.startsWith("quotes/") &&
+        ALLOWED_MODEL_EXTENSIONS.some((ext) => p.toLowerCase().endsWith(ext)),
+      "Invalid model file path",
+    ),
+  originalFilename: z.string().trim().min(1).max(180),
+  fileSizeBytes: z
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_MODEL_FILE_BYTES, "File exceeds 50 MB limit"),
+  material: z.enum(["PLA", "Silk PLA", "PETG", "TPU", "UV Resin"]),
+  color: z.string().trim().max(40).optional().or(z.literal("")),
+  infillPercent: z.number().int().min(5).max(100),
+  layerHeightMm: z.number().min(0.02).max(0.4),
+  quantity: z.number().int().min(1).max(100),
+  notes: z.string().trim().max(800).optional().or(z.literal("")),
+  turnstileToken: z.string().trim().optional().or(z.literal("")),
+});
+
 /** Strip angle brackets / control characters from user-authored plain text notes and reviews. */
 export function sanitizePlainText(value: string): string {
   return value.replace(/[<>]/g, "").replace(/\s+/g, " ").trim();
@@ -126,6 +155,7 @@ export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>;
 export type AddressInput = z.infer<typeof addressSchema>;
 export type OrderCreateRequestInput = z.infer<typeof orderCreateRequestSchema>;
 export type OrderVerifyRequestInput = z.infer<typeof orderVerifyRequestSchema>;
+export type QuoteCreateRequestInput = z.infer<typeof quoteCreateRequestSchema>;
 export type NewsletterInput = z.infer<typeof newsletterSchema>;
 export type CouponValidateInput = z.infer<typeof couponValidateSchema>;
 export type ReviewCreateInput = z.infer<typeof reviewCreateSchema>;

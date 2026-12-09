@@ -9,7 +9,7 @@ import { STORE_CONFIG } from "@/lib/store-config";
 
 const NAV_LINKS = [
   { href: "/products", label: "Shop", ready: true },
-  { href: "/custom-print", label: "Custom Print", ready: false },
+  { href: "/custom-print", label: "Custom Print", ready: true },
   { href: "/about", label: "About", ready: false },
   { href: "/contact", label: "Contact", ready: false },
 ] as const;

@@ -219,3 +219,62 @@ export async function sendPaymentFailedEmail(params: {
     html,
   });
 }
+
+type QuoteRow = Database["public"]["Tables"]["quotes"]["Row"];
+
+export async function sendQuoteReceivedEmails(params: {
+  quote: QuoteRow;
+}): Promise<void> {
+  const resend = getResendClient();
+  if (!resend) return;
+
+  const { quote } = params;
+  const quoteUrl = `${getSiteUrl()}/custom-print/quote/${quote.id}${
+    quote.guest_token ? `?token=${encodeURIComponent(quote.guest_token)}` : ""
+  }`;
+  const adminUrl = `${getSiteUrl()}/admin`;
+
+  const customerHtml = wrapEmailLayout(
+    `Custom Print Quote Received · #${quote.quote_number}`,
+    `<p style="font-size:14px;line-height:1.6;color:#5f534b;margin:0 0 16px;">
+      Hi ${escapeHtml(quote.customer_name)}, we received your 3D model <strong>${escapeHtml(quote.original_filename)}</strong> (${escapeHtml(quote.material)}, ${quote.infill_percent}% infill, ${quote.layer_height_mm} mm layer, qty ${quote.quantity}).
+    </p>
+    ${
+      quote.estimated_price_paise
+        ? `<p style="font-size:14px;margin:0 0 16px;">Indicative studio estimate: <strong>${escapeHtml(formatInr(quote.estimated_price_paise))}</strong>. We will slice your file and confirm final pricing within 24 hours.</p>`
+        : ""
+    }
+    <a href="${escapeHtml(quoteUrl)}" style="display:inline-block;background:#ff5a1f;color:#fffdf9;text-decoration:none;font-weight:700;font-size:14px;padding:12px 24px;border-radius:999px;">
+      View Quote Status
+    </a>`,
+  );
+
+  const ownerEmail =
+    process.env.OWNER_ALERT_EMAIL ?? STORE_CONFIG.contact.email;
+  const ownerHtml = wrapEmailLayout(
+    `New Custom Quote #${quote.quote_number}`,
+    `<p style="font-size:14px;margin:0 0 16px;">
+      Customer: <strong>${escapeHtml(quote.customer_name)}</strong> (${escapeHtml(quote.customer_email)}, ${escapeHtml(quote.customer_phone)})<br/>
+      File: ${escapeHtml(quote.original_filename)} (${(quote.file_size_bytes / (1024 * 1024)).toFixed(2)} MB)<br/>
+      Specs: ${escapeHtml(quote.material)}${quote.color ? ` · ${escapeHtml(quote.color)}` : ""} · ${quote.infill_percent}% infill · ${quote.layer_height_mm} mm · Qty ${quote.quantity}
+    </p>
+    <a href="${escapeHtml(adminUrl)}" style="display:inline-block;background:#17110e;color:#fffdf9;text-decoration:none;font-weight:700;font-size:14px;padding:12px 24px;border-radius:999px;">
+      Review in Admin
+    </a>`,
+  );
+
+  await Promise.allSettled([
+    resend.emails.send({
+      from: getFromEmail(),
+      to: quote.customer_email,
+      subject: `Custom Quote #${quote.quote_number} Received | ${STORE_CONFIG.name}`,
+      html: customerHtml,
+    }),
+    resend.emails.send({
+      from: getFromEmail(),
+      to: ownerEmail,
+      subject: `[Custom Quote] #${quote.quote_number} · ${quote.material}`,
+      html: ownerHtml,
+    }),
+  ]);
+}

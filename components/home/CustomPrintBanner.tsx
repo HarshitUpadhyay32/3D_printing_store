@@ -28,7 +28,6 @@ export function CustomPrintBanner() {
 
         <Link
           href="/custom-print"
-          prefetch={false}
           className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#17110e] px-7 text-sm font-bold text-[#fffdf9] shadow-lg transition-transform hover:scale-[1.03] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white/60"
         >
           <span>Request a Custom Quote</span>

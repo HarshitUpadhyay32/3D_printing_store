@@ -5,7 +5,7 @@ import { formatInr } from "@/lib/utils";
 
 const shopLinks = [
   { href: "/products", label: "Shop All Prints", ready: true },
-  { href: "/custom-print", label: "Custom STL Quote", ready: false },
+  { href: "/custom-print", label: "Custom STL Quote", ready: true },
   { href: "/about", label: "About Us", ready: false },
   { href: "/faq", label: "FAQ", ready: false },
 ] as const;

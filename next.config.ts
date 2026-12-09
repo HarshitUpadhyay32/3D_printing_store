@@ -57,6 +57,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    turbopackPluginRuntimeStrategy: "workerThreads",
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: supabaseHostname

@@ -555,6 +555,7 @@ export interface Database {
           id: string;
           quote_number: string;
           user_id: string | null;
+          guest_token: string | null;
           customer_name: string;
           customer_email: string;
           customer_phone: string;
@@ -567,7 +568,10 @@ export interface Database {
           layer_height_mm: number;
           quantity: number;
           notes: string | null;
+          estimated_price_paise: number | null;
           quoted_price_paise: number | null;
+          razorpay_order_id: string | null;
+          razorpay_payment_id: string | null;
           status: QuoteStatus;
           admin_notes: string | null;
           created_at: string;
@@ -577,6 +581,7 @@ export interface Database {
           id?: string;
           quote_number: string;
           user_id?: string | null;
+          guest_token?: string | null;
           customer_name: string;
           customer_email: string;
           customer_phone: string;
@@ -589,7 +594,10 @@ export interface Database {
           layer_height_mm?: number;
           quantity?: number;
           notes?: string | null;
+          estimated_price_paise?: number | null;
           quoted_price_paise?: number | null;
+          razorpay_order_id?: string | null;
+          razorpay_payment_id?: string | null;
           status?: QuoteStatus;
           admin_notes?: string | null;
           created_at?: string;
@@ -599,6 +607,7 @@ export interface Database {
           id?: string;
           quote_number?: string;
           user_id?: string | null;
+          guest_token?: string | null;
           customer_name?: string;
           customer_email?: string;
           customer_phone?: string;
@@ -611,7 +620,10 @@ export interface Database {
           layer_height_mm?: number;
           quantity?: number;
           notes?: string | null;
+          estimated_price_paise?: number | null;
           quoted_price_paise?: number | null;
+          razorpay_order_id?: string | null;
+          razorpay_payment_id?: string | null;
           status?: QuoteStatus;
           admin_notes?: string | null;
           created_at?: string;
