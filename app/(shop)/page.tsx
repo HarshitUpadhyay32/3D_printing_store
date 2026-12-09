@@ -19,9 +19,11 @@ async function HomeStorefrontContent() {
   const heroProducts = products.filter((p) => p.is_hero);
   const heroList = heroProducts.length > 0 ? heroProducts : products.slice(0, 4);
 
+  const mvpProducts = products.filter((p) => p.slug.startsWith("mvp-"));
+
   const featuredProducts = products
-    .filter((p) => p.is_featured)
-    .concat(products.filter((p) => !p.is_featured))
+    .filter((p) => p.is_featured && !p.slug.startsWith("mvp-"))
+    .concat(products.filter((p) => !p.is_featured && !p.slug.startsWith("mvp-")))
     .slice(0, 6);
 
   return (
@@ -29,6 +31,42 @@ async function HomeStorefrontContent() {
       <Hero products={heroList} />
 
       <MarqueeStrip />
+
+      {/* MVP Collector Editions Showcase (user-uploaded prototypes & dioramas) */}
+      {mvpProducts.length > 0 ? (
+        <section
+          aria-labelledby="mvp-editions-heading"
+          className="mx-auto w-[calc(100%-1.5rem)] max-w-6xl space-y-6"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="font-serif-accent text-lg italic text-primary">
+                8K UV Resin &amp; Studio Dioramas
+              </p>
+              <h2
+                id="mvp-editions-heading"
+                className="font-marker text-3xl tracking-tight sm:text-4xl"
+              >
+                MVP COLLECTOR EDITIONS
+              </h2>
+            </div>
+
+            <Link
+              href="/products?collection=figure-collection"
+              className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 bg-card px-4 py-2 text-xs font-bold transition-colors hover:bg-muted"
+            >
+              <span>Browse Figure Collection</span>
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-5">
+            {mvpProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {/* Featured 6-product grid */}
       <section

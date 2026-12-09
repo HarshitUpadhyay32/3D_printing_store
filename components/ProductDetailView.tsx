@@ -335,7 +335,7 @@ export function ProductDetailView({
                     height={640}
                     priority
                     onClick={() => setZoomed((z) => !z)}
-                    className={`h-full w-full cursor-zoom-in object-contain transition-transform duration-300 ${
+                    className={`h-full w-full cursor-zoom-in rounded-[20px] object-contain transition-transform duration-300 ${
                       zoomed ? "scale-135 cursor-zoom-out" : "scale-100"
                     }`}
                   />

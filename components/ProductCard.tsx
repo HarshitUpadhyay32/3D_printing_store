@@ -138,7 +138,7 @@ export function ProductCard({
           width={320}
           height={320}
           loading="lazy"
-          className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2"
+          className="h-full w-full rounded-[16px] object-contain transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2"
         />
 
         {/* Peeking googly eyes on hover inspired by video line-up */}
