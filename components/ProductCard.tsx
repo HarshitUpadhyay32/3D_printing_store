@@ -130,15 +130,19 @@ export function ProductCard({
       {/* Artwork stage with subtle --c2 aura & peeking googly eyes on hover */}
       <Link
         href={`/products/${product.slug}`}
-        className="relative my-3 flex aspect-square items-center justify-center overflow-hidden rounded-[20px] bg-[radial-gradient(circle_at_50%_60%,var(--c2)_0%,transparent_72%)] p-3 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="relative my-3 flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[20px] bg-[radial-gradient(circle_at_50%_60%,var(--c2)_0%,transparent_72%)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <Image
           src={imageSrc}
           alt={product.name}
-          width={320}
-          height={320}
+          width={360}
+          height={450}
           loading="lazy"
-          className="h-full w-full rounded-[16px] object-contain transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2"
+          className={`h-full w-full transition-transform duration-300 group-hover:scale-105 ${
+            product.slug.startsWith("mvp-")
+              ? "rounded-[18px] object-cover object-top"
+              : "p-3 object-contain group-hover:-rotate-2"
+          }`}
         />
 
         {/* Peeking googly eyes on hover inspired by video line-up */}

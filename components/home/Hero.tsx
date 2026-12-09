@@ -29,11 +29,12 @@ const SPLATTERS = [
 ] as const;
 
 function getDisplayWord(name: string): string {
-  const words = name.trim().split(/\s+/);
+  const cleaned = name.replace(/\s*\(MVP\)\s*/gi, "").trim();
+  const words = cleaned.split(/\s+/);
   if (words.length >= 2 && words[0].length <= 6 && words[1].length <= 8) {
     return `${words[0]} ${words[1]}`.toUpperCase();
   }
-  return (words[0] ?? name).toUpperCase();
+  return (words[0] ?? cleaned).toUpperCase();
 }
 
 export function Hero({ products }: HeroProps) {
@@ -295,22 +296,22 @@ export function Hero({ products }: HeroProps) {
             <Link
               href={`/products/${activeProduct.slug}`}
               aria-label={`View ${activeProduct.name}`}
-              className="block rounded-3xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="block overflow-hidden rounded-[26px] border-[3px] border-foreground bg-[#17110e] shadow-[0_28px_50px_-14px_rgba(23,17,14,0.45)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <Image
                 src={heroImage}
                 alt={activeProduct.name}
-                width={360}
-                height={360}
+                width={420}
+                height={525}
                 priority
-                className="h-52 w-52 object-contain drop-shadow-[0_24px_30px_rgba(23,17,14,0.28)] sm:h-72 sm:w-72"
+                className="h-60 w-48 object-cover object-top sm:h-76 sm:w-60"
               />
             </Link>
 
-            {/* Playful cursor-tracking googly eyes with timer blink */}
+            {/* Playful cursor-tracking googly eyes peeking from side edge with timer blink */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-[24%] left-1/2 flex -translate-x-1/2 items-center gap-2"
+              className="pointer-events-none absolute top-[26%] -right-6 flex items-center gap-1.5 sm:-right-7"
             >
               {[0, 1].map((eyeIdx) => (
                 <span

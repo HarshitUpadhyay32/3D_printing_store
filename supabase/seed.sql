@@ -94,8 +94,8 @@ values
     array['/images/products/metro-articulated-dragon.webp'],
     '/images/products/metro-articulated-dragon.webp',
     '{"c": "#ff5a1f", "bg": "#faf5ef", "c2": "#ffd9c9"}'::jsonb,
-    true,
-    true,
+    false,
+    false,
     true
   ),
   (
@@ -120,8 +120,8 @@ values
     array['/images/products/flexi-serpent-desk-buddy.webp'],
     '/images/products/flexi-serpent-desk-buddy.webp',
     '{"c": "#16a34a", "bg": "#f2fbf4", "c2": "#dcfce7"}'::jsonb,
-    true,
-    true,
+    false,
+    false,
     true
   ),
   (
@@ -200,8 +200,8 @@ values
     array['/images/products/hazy-desk-buddy.webp'],
     '/images/products/hazy-desk-buddy.webp',
     '{"c": "#2563eb", "bg": "#f2f7ff", "c2": "#dbeafe"}'::jsonb,
-    true,
-    true,
+    false,
+    false,
     true
   ),
   (
@@ -226,7 +226,7 @@ values
     array['/images/products/obsidian-samurai-mini.webp'],
     '/images/products/obsidian-samurai-mini.webp',
     '{"c": "#4f46e5", "bg": "#f3f4ff", "c2": "#e0e7ff"}'::jsonb,
-    true,
+    false,
     false,
     true
   ),
@@ -252,8 +252,8 @@ values
     array['/images/products/skull-controller-stand.webp'],
     '/images/products/skull-controller-stand.webp',
     '{"c": "#7c3aed", "bg": "#f7f3ff", "c2": "#ede9fe"}'::jsonb,
-    true,
-    true,
+    false,
+    false,
     true
   ),
   (
@@ -306,7 +306,7 @@ values
     array['/images/products/peapod-clicker-keychain.webp'],
     '/images/products/peapod-clicker-keychain.webp',
     '{"c": "#22c55e", "bg": "#f2fdf5", "c2": "#dcfce7"}'::jsonb,
-    true,
+    false,
     false,
     true
   ),
@@ -413,7 +413,7 @@ values
     '/images/products/mvp-toad-sage-diorama.webp',
     '{"c": "#b45309", "bg": "#fcf6ef", "c2": "#fde68a"}'::jsonb,
     true,
-    false,
+    true,
     true
   ),
   (
@@ -439,7 +439,7 @@ values
     '/images/products/mvp-lightning-shinobi.webp',
     '{"c": "#0284c7", "bg": "#f0f9ff", "c2": "#bae6fd"}'::jsonb,
     true,
-    false,
+    true,
     true
   ),
   (
@@ -465,7 +465,7 @@ values
     '/images/products/mvp-shadow-shinobi-diorama.webp',
     '{"c": "#ff5a1f", "bg": "#faf5ef", "c2": "#ffd9c9"}'::jsonb,
     true,
-    false,
+    true,
     true
   ),
   (
@@ -490,8 +490,8 @@ values
     array['/images/products/mvp-twin-lion-diorama.webp'],
     '/images/products/mvp-twin-lion-diorama.webp',
     '{"c": "#4f46e5", "bg": "#f3f4ff", "c2": "#c7d2fe"}'::jsonb,
-    false,
-    false,
+    true,
+    true,
     true
   ),
   (
@@ -516,8 +516,8 @@ values
     array['/images/products/mvp-pirate-captain.webp'],
     '/images/products/mvp-pirate-captain.webp',
     '{"c": "#dc2626", "bg": "#fff5f5", "c2": "#fecaca"}'::jsonb,
-    false,
-    false,
+    true,
+    true,
     true
   )
 on conflict (slug) do update
