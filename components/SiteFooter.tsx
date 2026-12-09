@@ -4,10 +4,10 @@ import { STORE_CONFIG } from "@/lib/store-config";
 import { formatInr } from "@/lib/utils";
 
 const shopLinks = [
-  { href: "/products", label: "Shop All Prints" },
-  { href: "/custom-print", label: "Custom STL Quote" },
-  { href: "/about", label: "About Us" },
-  { href: "/faq", label: "FAQ" },
+  { href: "/products", label: "Shop All Prints", ready: true },
+  { href: "/custom-print", label: "Custom STL Quote", ready: false },
+  { href: "/about", label: "About Us", ready: false },
+  { href: "/faq", label: "FAQ", ready: false },
 ] as const;
 
 const policyLinks = [
@@ -60,7 +60,7 @@ export function SiteFooter() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      prefetch={false}
+                      prefetch={link.ready ? undefined : false}
                       className="text-[#faf5ef]/80 transition-colors hover:text-[#ff5a1f]"
                     >
                       {link.label}

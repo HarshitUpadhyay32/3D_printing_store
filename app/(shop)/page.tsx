@@ -1,142 +1,104 @@
+import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRight, Layers, ShieldCheck, Sparkles } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { STORE_CONFIG } from "@/lib/store-config";
-import { cn, formatInr } from "@/lib/utils";
+import { ArrowRight } from "lucide-react";
+import { ProductCard } from "@/components/ProductCard";
+import { CustomPrintBanner } from "@/components/home/CustomPrintBanner";
+import { FaqAccordion } from "@/components/home/FaqAccordion";
+import { Hero } from "@/components/home/Hero";
+import { HowItsMadeSection } from "@/components/home/HowItsMadeSection";
+import { MarqueeStrip } from "@/components/home/MarqueeStrip";
+import { MaterialGuideSection } from "@/components/home/MaterialGuideSection";
+import { NewsletterSection } from "@/components/home/NewsletterSection";
+import { ReelsStrip } from "@/components/home/ReelsStrip";
+import { ReviewsCarousel } from "@/components/home/ReviewsCarousel";
+import { getCatalogData } from "@/lib/catalog";
 
-export default function HomePage() {
+async function HomeStorefrontContent() {
+  const { products, reviews } = await getCatalogData();
+
+  const heroProducts = products.filter((p) => p.is_hero);
+  const heroList = heroProducts.length > 0 ? heroProducts : products.slice(0, 4);
+
+  const featuredProducts = products
+    .filter((p) => p.is_featured)
+    .concat(products.filter((p) => !p.is_featured))
+    .slice(0, 6);
+
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-8 sm:px-6 sm:py-12">
+    <div className="flex flex-col gap-14 pb-6 sm:gap-20">
+      <Hero products={heroList} />
+
+      <MarqueeStrip />
+
+      {/* Featured 6-product grid */}
       <section
-        style={
-          {
-            "--c": STORE_CONFIG.theme.defaultAccent,
-            "--bg": STORE_CONFIG.theme.surface,
-            "--c2": "#ffd9c9",
-          } as React.CSSProperties
-        }
-        className="relative overflow-hidden rounded-[28px] border border-foreground/10 bg-[radial-gradient(circle_at_78%_30%,var(--c2)_0%,transparent_55%),var(--card)] p-7 shadow-[0_24px_60px_-32px_rgba(23,17,14,0.28)] sm:p-12"
+        aria-labelledby="featured-lineup-heading"
+        className="mx-auto w-[calc(100%-1.5rem)] max-w-6xl space-y-6"
       >
-        <div className="max-w-2xl space-y-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge className="gap-1.5 rounded-full px-3 py-1 text-xs">
-              <Sparkles className="size-3.5" aria-hidden="true" />
-              Phase 1 Foundation Complete
-            </Badge>
-            <span className="font-serif-accent text-base italic text-muted-foreground">
-              {STORE_CONFIG.tagline}
-            </span>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="font-serif-accent text-lg italic text-primary">
+              Hand-tuned print beds · Flexi, Figure &amp; Play
+            </p>
+            <h2
+              id="featured-lineup-heading"
+              className="font-marker text-3xl tracking-tight sm:text-4xl"
+            >
+              THE LINE-UP
+            </h2>
           </div>
 
-          <h1 className="font-marker text-4xl leading-[0.98] tracking-tight text-foreground sm:text-6xl">
-            {STORE_CONFIG.name}
-          </h1>
+          <Link
+            href="/products"
+            className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 bg-card px-4 py-2 text-xs font-bold transition-colors hover:bg-muted"
+          >
+            <span>View all {products.length} prints</span>
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </div>
 
-          <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Precision 3D printed desk gear, planters, and collectibles made to
-            order in {STORE_CONFIG.pickupCity}, India. Built on PLA, PETG, and
-            Resin with UPI checkout and free Pan-India delivery above{" "}
-            {formatInr(STORE_CONFIG.freeShippingThresholdPaise)}.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Link
-              href="/login"
-              className={cn(
-                buttonVariants({ size: "lg" }),
-                "h-11 gap-2 rounded-full px-6 font-semibold",
-              )}
-            >
-              Sign in or Create Account
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/account"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "lg" }),
-                "h-11 rounded-full px-5 font-semibold",
-              )}
-            >
-              Customer Account
-            </Link>
-            <Link
-              href="/admin"
-              className={cn(
-                buttonVariants({ variant: "ghost", size: "lg" }),
-                "h-11 rounded-full px-5 font-semibold",
-              )}
-            >
-              Admin Dashboard
-            </Link>
-          </div>
+        <div className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-3">
+          {featuredProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
         </div>
       </section>
 
-      <section
-        aria-labelledby="phase-status-heading"
-        className="grid gap-5 md:grid-cols-3"
-      >
-        <h2 id="phase-status-heading" className="sr-only">
-          Foundation Highlights
-        </h2>
+      <HowItsMadeSection />
 
-        <Card className="rounded-[24px] border-foreground/10">
-          <CardHeader>
-            <Layers className="mb-1 size-5 text-primary" aria-hidden="true" />
-            <CardTitle>12-Table Schema + Seed</CardTitle>
-            <CardDescription>
-              Postgres migrations with Row Level Security across all 12 tables
-              including wishlist and newsletter subscribers, plus 3 categories and
-              12 sample products.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
-            Ready under <code>supabase/migrations/</code> &amp;{" "}
-            <code>supabase/seed.sql</code>
-          </CardContent>
-        </Card>
+      <CustomPrintBanner />
 
-        <Card className="rounded-[24px] border-foreground/10">
-          <CardHeader>
-            <ShieldCheck
-              className="mb-1 size-5 text-primary"
-              aria-hidden="true"
-            />
-            <CardTitle>Auth, RLS &amp; Admin Guard</CardTitle>
-            <CardDescription>
-              Google OAuth, Email OTP, and Password auth paired with{" "}
-              <code>/admin</code> middleware, server role verification, and
-              hardened security headers.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
-            Role elevation blocked by Postgres trigger.
-          </CardContent>
-        </Card>
+      <MaterialGuideSection />
 
-        <Card className="rounded-[24px] border-foreground/10">
-          <CardHeader>
-            <Sparkles className="mb-1 size-5 text-primary" aria-hidden="true" />
-            <CardTitle>Next: Phase 2 Storefront</CardTitle>
-            <CardDescription>
-              Hero brush-swipe animation with cursor-tracking googly eyes, full
-              catalog filters, product detail pages, and interactive cart
-              drawer.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
-            Awaiting Phase 1 sign-off to begin Phase 2.
-          </CardContent>
-        </Card>
-      </section>
+      <ReviewsCarousel reviews={reviews} />
+
+      <ReelsStrip />
+
+      <FaqAccordion />
+
+      <NewsletterSection />
     </div>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
+          <div className="h-[480px] animate-pulse rounded-[28px] bg-muted" />
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-72 animate-pulse rounded-[24px] bg-muted"
+              />
+            ))}
+          </div>
+        </div>
+      }
+    >
+      <HomeStorefrontContent />
+    </Suspense>
   );
 }

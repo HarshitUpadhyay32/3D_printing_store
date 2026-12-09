@@ -22,17 +22,41 @@ export interface CartOrderPayloadItem {
   quantity: number;
 }
 
+export interface AppliedCouponPreview {
+  code: string;
+  discountPaise: number;
+  label: string;
+}
+
 interface CartState {
   items: CartItem[];
+  savedItems: CartItem[];
+  appliedCoupon: AppliedCouponPreview | null;
+  isDrawerOpen: boolean;
   hasHydrated: boolean;
   setHasHydrated: (hydrated: boolean) => void;
-  addItem: (item: CartItem) => void;
+  setDrawerOpen: (open: boolean) => void;
+  openDrawer: () => void;
+  closeDrawer: () => void;
+  addItem: (item: CartItem, openCartDrawer?: boolean) => void;
   removeItem: (productId: string, variantId?: string | null) => void;
   updateQuantity: (
     productId: string,
     quantity: number,
     variantId?: string | null,
   ) => void;
+  saveForLater: (productId: string, variantId?: string | null) => void;
+  moveToCart: (productId: string, variantId?: string | null) => void;
+  removeSavedItem: (productId: string, variantId?: string | null) => void;
+  syncStockAndPrices: (
+    updates: Array<{
+      productId: string;
+      variantId: string | null;
+      unitPricePaise: number;
+      maxStock: number;
+    }>,
+  ) => void;
+  setAppliedCoupon: (coupon: AppliedCouponPreview | null) => void;
   clearCart: () => void;
   getTotalItems: () => number;
   getSubtotalPaise: () => number;
@@ -51,9 +75,15 @@ export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
+      savedItems: [],
+      appliedCoupon: null,
+      isDrawerOpen: false,
       hasHydrated: false,
       setHasHydrated: (hydrated) => set({ hasHydrated: hydrated }),
-      addItem: (incoming) =>
+      setDrawerOpen: (open) => set({ isDrawerOpen: open }),
+      openDrawer: () => set({ isDrawerOpen: true }),
+      closeDrawer: () => set({ isDrawerOpen: false }),
+      addItem: (incoming, openCartDrawer = true) =>
         set((state) => {
           const variantId = incoming.variantId ?? null;
           const existingIndex = state.items.findIndex((item) =>
@@ -67,6 +97,7 @@ export const useCartStore = create<CartState>()(
             );
             return {
               items: [...state.items, { ...incoming, variantId, quantity: safeQty }],
+              isDrawerOpen: openCartDrawer ? true : state.isDrawerOpen,
             };
           }
 
@@ -84,7 +115,10 @@ export const useCartStore = create<CartState>()(
             };
           });
 
-          return { items: nextItems };
+          return {
+            items: nextItems,
+            isDrawerOpen: openCartDrawer ? true : state.isDrawerOpen,
+          };
         }),
       removeItem: (productId, variantId = null) =>
         set((state) => ({
@@ -115,7 +149,70 @@ export const useCartStore = create<CartState>()(
             }),
           };
         }),
-      clearCart: () => set({ items: [] }),
+      saveForLater: (productId, variantId = null) =>
+        set((state) => {
+          const target = state.items.find((item) =>
+            matchesItem(item, productId, variantId),
+          );
+          if (!target) return state;
+          const alreadySaved = state.savedItems.some((item) =>
+            matchesItem(item, productId, variantId),
+          );
+          return {
+            items: state.items.filter(
+              (item) => !matchesItem(item, productId, variantId),
+            ),
+            savedItems: alreadySaved
+              ? state.savedItems
+              : [...state.savedItems, target],
+          };
+        }),
+      moveToCart: (productId, variantId = null) =>
+        set((state) => {
+          const target = state.savedItems.find((item) =>
+            matchesItem(item, productId, variantId),
+          );
+          if (!target) return state;
+          const existsInCart = state.items.some((item) =>
+            matchesItem(item, productId, variantId),
+          );
+          return {
+            savedItems: state.savedItems.filter(
+              (item) => !matchesItem(item, productId, variantId),
+            ),
+            items: existsInCart
+              ? state.items
+              : [...state.items, { ...target, quantity: Math.max(1, target.quantity) }],
+          };
+        }),
+      removeSavedItem: (productId, variantId = null) =>
+        set((state) => ({
+          savedItems: state.savedItems.filter(
+            (item) => !matchesItem(item, productId, variantId),
+          ),
+        })),
+      syncStockAndPrices: (updates) =>
+        set((state) => ({
+          items: state.items.map((item) => {
+            const match = updates.find(
+              (u) =>
+                u.productId === item.productId &&
+                (u.variantId ?? null) === (item.variantId ?? null),
+            );
+            if (!match) return item;
+            return {
+              ...item,
+              unitPricePaise: match.unitPricePaise,
+              maxStock: match.maxStock,
+              quantity:
+                match.maxStock <= 0
+                  ? item.quantity
+                  : Math.min(item.quantity, match.maxStock),
+            };
+          }),
+        })),
+      setAppliedCoupon: (coupon) => set({ appliedCoupon: coupon }),
+      clearCart: () => set({ items: [], appliedCoupon: null }),
       getTotalItems: () =>
         get().items.reduce((sum, item) => sum + item.quantity, 0),
       getSubtotalPaise: () =>
@@ -133,7 +230,11 @@ export const useCartStore = create<CartState>()(
     {
       name: "the3dlab-cart-v1",
       storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({ items: state.items }),
+      partialize: (state) => ({
+        items: state.items,
+        savedItems: state.savedItems,
+        appliedCoupon: state.appliedCoupon,
+      }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
       },

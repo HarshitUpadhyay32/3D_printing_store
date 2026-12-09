@@ -18,7 +18,8 @@ A single-seller online storefront for precision 3D printed products and custom S
    - `supabase/migrations/0001_initial_schema.sql`
    - `supabase/migrations/0002_storage_and_helpers.sql`
    - `supabase/migrations/0003_wishlist_newsletter_and_indexes.sql`
-   - `supabase/seed.sql` (3 categories, 12 products with variants, 1 starter coupon)
+   - `supabase/migrations/0004_product_specs.sql`
+   - `supabase/seed.sql` (Flexi, Figure & Play collections, 12 products with variants, coupon `WELCOME10`)
 4. Promote your owner user account to admin in Supabase SQL Editor:
    ```sql
    update public.users set role = 'admin' where email = 'your-owner-email@example.com';

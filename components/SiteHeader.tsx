@@ -8,10 +8,10 @@ import { NavbarSearch } from "@/components/NavbarSearch";
 import { STORE_CONFIG } from "@/lib/store-config";
 
 const NAV_LINKS = [
-  { href: "/products", label: "Shop" },
-  { href: "/custom-print", label: "Custom Print" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
+  { href: "/products", label: "Shop", ready: true },
+  { href: "/custom-print", label: "Custom Print", ready: false },
+  { href: "/about", label: "About", ready: false },
+  { href: "/contact", label: "Contact", ready: false },
 ] as const;
 
 export function SiteHeader() {
@@ -35,7 +35,7 @@ export function SiteHeader() {
             <Link
               key={link.href}
               href={link.href}
-              prefetch={false}
+              prefetch={link.ready ? undefined : false}
               className="rounded-full px-3 py-1.5 text-xs font-semibold text-foreground/75 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               {link.label}

@@ -6,7 +6,10 @@ export const MAX_MODEL_FILE_BYTES = 50 * 1024 * 1024; // 50 MB
 export const indianPhoneSchema = z
   .string()
   .trim()
-  .regex(/^(?:\+91[\-\s]?)?[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number");
+  .regex(
+    /^(?:\+91[\-\s]?)?[6-9]\d{9}$/,
+    "Enter a valid 10-digit Indian mobile number",
+  );
 
 export const indianPinCodeSchema = z
   .string()
@@ -63,9 +66,56 @@ export const orderCreateRequestSchema = z.object({
   }),
 });
 
+export const newsletterSchema = z.object({
+  email: z.string().trim().email("Enter a valid email address").max(160),
+  source: z.string().trim().max(40).default("home"),
+});
+
+export const couponValidateSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(2, "Enter a coupon code")
+    .max(32, "Coupon code is too long")
+    .transform((v) => v.toUpperCase()),
+  subtotalPaise: z.number().int().min(0),
+});
+
+export const reviewCreateSchema = z.object({
+  productId: z.string().uuid("Invalid product id"),
+  rating: z.number().int().min(1).max(5),
+  title: z.string().trim().min(2, "Add a short headline").max(100),
+  body: z.string().trim().min(10, "Write at least 10 characters").max(1000),
+});
+
+export const wishlistToggleSchema = z.object({
+  productId: z.string().uuid("Invalid product id"),
+  variantId: z.string().uuid("Invalid variant id").nullable().optional(),
+});
+
+export const cartStockCheckSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        productId: z.string().min(1),
+        variantId: z.string().nullable().optional(),
+        quantity: z.number().int().min(1).max(50),
+      }),
+    )
+    .max(50),
+});
+
+/** Strip angle brackets / control characters from user-authored plain text notes and reviews. */
+export function sanitizePlainText(value: string): string {
+  return value.replace(/[<>]/g, "").replace(/\s+/g, " ").trim();
+}
+
 export type SignInInput = z.infer<typeof signInSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
 export type MagicLinkInput = z.infer<typeof magicLinkSchema>;
 export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>;
 export type AddressInput = z.infer<typeof addressSchema>;
 export type OrderCreateRequestInput = z.infer<typeof orderCreateRequestSchema>;
+export type NewsletterInput = z.infer<typeof newsletterSchema>;
+export type CouponValidateInput = z.infer<typeof couponValidateSchema>;
+export type ReviewCreateInput = z.infer<typeof reviewCreateSchema>;
